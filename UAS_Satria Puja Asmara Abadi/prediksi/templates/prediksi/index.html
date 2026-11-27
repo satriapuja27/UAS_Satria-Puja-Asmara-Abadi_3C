@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Prediksi Risiko Diabetes</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            line-height: 1.6;
+            padding: 28px 16px 48px;
+        }
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+            color: #ffffff;
+            padding: 30px 36px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.25);
+        }
+        .header-badge {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.16);
+            color: #e0f2fe;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+            letter-spacing: 0.3px;
+        }
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        header p {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+        .grid-top {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 860px) {
+            .grid-top {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px 26px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .demo-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .demo-label {
+            font-size: 0.82rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+        .btn-sample {
+            background-color: #f8fafc;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-sample:hover {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 540px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 2px;
+        }
+        .form-group small {
+            font-size: 0.76rem;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        .form-group input {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background-color: #f8fafc;
+            transition: all 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+        .btn-submit {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
+        }
+        /* Kotak Hasil Prediksi */
+        .result-box {
+            padding: 20px 22px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            border-left: 6px solid;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+        .result-tinggi {
+            background-color: #fef2f2;
+            border-color: #dc2626;
+            color: #7f1d1d;
+        }
+        .result-rendah {
+            background-color: #f0fdf4;
+            border-color: #16a34a;
+            color: #14532d;
+        }
+        .result-neutral {
+            background-color: #ffffff;
+            border-color: #3b82f6;
+            color: #334155;
+        }
+        .result-box h3 {
+            font-size: 1.15rem;
+            margin-bottom: 6px;
+        }
+        .result-box p {
+            font-size: 0.92rem;
+        }
+        /* Metrik & Tabel Uji Sederhana */
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+        }
+        .metric-row span {
+            color: #475569;
+        }
+        .metric-row strong {
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+        .cm-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-top: 16px;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+        .cm-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: center;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .cm-table th, .cm-table td {
+            border: 1px solid #e2e8f0;
+            padding: 9px 8px;
+        }
+        .cm-table th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 600;
+        }
+        .cm-correct {
+            background-color: #eff6ff;
+            font-weight: 700;
+            color: #1d4ed8;
+        }
+        .cm-miss {
+            color: #64748b;
+        }
+        .dataset-note {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 0.78rem;
+            color: #64748b;
+            word-break: break-all;
+        }
+        .dataset-note a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        /* Grafik Bobot Fitur 2 Kolom */
+        .fi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 28px;
+        }
+        @media (max-width: 680px) {
+            .fi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .fi-item {
+            margin-bottom: 4px;
+        }
+        .fi-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+        .fi-bar-bg {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .fi-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2563eb, #38bdf8);
+            border-radius: 999px;
+        }
+        /* Tabel Riwayat */
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .history-header h2 {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .btn-clear {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-clear:hover {
+            background-color: #fee2e2;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+            text-align: left;
+        }
+        .history-table th, .history-table td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .history-table th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-positif {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .badge-negatif {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-badge">Proyek Akhir Sistem Cerdas &bull; Machine Learning</div>
+            <h1>Sistem Prediksi Risiko Diabetes</h1>
+            <p>Klasifikasi Medis Berbasis Algoritma Random Forest Classifier</p>
+        </header>
+
+        <div class="grid-top">
+            <!-- Kolom Kiri: Formulir Pemeriksaan -->
+            <div class="card">
+                <h2>Input Parameter Klinis Pasien</h2>
+
+                <div class="demo-bar">
+                    <span class="demo-label">Isi Cepat:</span>
+                    <button type="button" class="btn-sample" onclick="isiContohNegatif()">Contoh Pasien Sehat</button>
+                    <button type="button" class="btn-sample" onclick="isiContohPositif()">Contoh Pasien Berisiko</button>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="Pregnancies">Kehamilan (Pregnancies)</label>
+                            <small>Jumlah riwayat kehamilan</small>
+                            <input type="number" step="any" min="0" id="Pregnancies" name="Pregnancies" value="{{ input_user.Pregnancies|default:'' }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Glucose">Glukosa (Glucose)</label>
+                            <small>Kadar glukosa plasma (mg/dL)</small>
+                            <input type="number" step="any" min="0" id="Glucose" name="Glucose" value="{{ input_user.Glucose|default:'' }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="BloodPressure">Tekanan Darah (Blood Pressure)</label>
+                            <small>Tekanan diastolik (mm Hg)</small>
+                            <input type="number" step="any" min="0" id="BloodPressure" name="BloodPressure" value="{{ input_user.BloodPressure|default:'' }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="SkinThickness">Ketebalan Lipatan Kulit</label>
+                            <small>Ketebalan kulit trisep (mm)</small>
+                            <input type="number" step="any" min="0" id="SkinThickness" name="SkinThickness" value="{{ input_user.SkinThickness|default:'' }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Insulin">Insulin</label>
+                            <small>Insulin serum 2 jam (mu U/ml)</small>
+                            <input type="number" step="any" min="0" id="Insulin" name="Insulin" value="{{ input_user.Insulin|default:'' }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="BMI">Indeks Massa Tubuh (BMI)</label>
+                            <small>Berat badan / tinggi&sup2; (kg/m&sup2;)</small>
+                            <input type="number" step="any" min="0" id="BMI" name="BMI" value="{{ input_user.BMI|default:'' }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="DiabetesPedigreeFunction">Riwayat Keturunan (DPF)</label>
+                            <small>Skor fungsi silsilah diabetes</small>
+                            <input type="number" step="any" min="0" id="DiabetesPedigreeFunction" name="DiabetesPedigreeFunction" value="{{ input_user.DiabetesPedigreeFunction|default:'' }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Age">Usia (Age)</label>
+                            <small>Usia pasien (tahun)</small>
+                            <input type="number" step="any" min="1" id="Age" name="Age" value="{{ input_user.Age|default:'' }}" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Analisis &amp; Prediksi Sekarang</button>
+                </form>
+            </div>
+
+            <!-- Kolom Kanan: Hasil Prediksi & Ringkasan Evaluasi -->
+            <div>
+                {% if hasil %}
+                <div class="result-box result-{{ status_risiko }}">
+                    <h3>Hasil: {{ hasil }}</h3>
+                    <p>Tingkat Keyakinan Model: <strong>{{ probabilitas }}%</strong></p>
+                </div>
+                {% else %}
+                <div class="result-box result-neutral">
+                    <h3>Hasil Analisis Risiko</h3>
+                    <p>Masukkan 8 data klinis pasien di samping atau klik tombol <strong>Isi Cepat</strong>, lalu tekan tombol prediksi.</p>
+                </div>
+                {% endif %}
+
+                <div class="card">
+                    <h2>Performa Model Random Forest</h2>
+                    <div class="metric-row">
+                        <span>Metode Klasifikasi</span>
+                        <strong>Random Forest (100 Pohon)</strong>
+                    </div>
+                    <div class="metric-row">
+                        <span>Tingkat Akurasi (Data Uji 20%)</span>
+                        <strong>{{ accuracy }}%</strong>
+                    </div>
+                    <div class="metric-row">
+                        <span>Skor Keseimbangan (F1-Score)</span>
+                        <strong>{{ f1_score }}%</strong>
+                    </div>
+
+                    <div class="cm-title">Ringkasan Ketepatan Tebakan (154 Data Uji):</div>
+                    <table class="cm-table">
+                        <thead>
+                            <tr>
+                                <th>Kondisi Asli \ Tebakan Model</th>
+                                <th>Ditebak Negatif</th>
+                                <th>Ditebak Positif</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th>Pasien Asli Negatif</th>
+                                <td class="cm-correct">{{ tn }} Tepat</td>
+                                <td class="cm-miss">{{ fp }} Meleset</td>
+                            </tr>
+                            <tr>
+                                <th>Pasien Asli Positif</th>
+                                <td class="cm-miss">{{ fn }} Meleset</td>
+                                <td class="cm-correct">{{ tp }} Tepat</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="dataset-note">
+                        Dataset Terbuka Kaggle: <a href="{{ dataset_url }}" target="_blank">{{ dataset_url }}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bagian Tengah: Grafik Bobot Pengaruh Fitur (2 Kolom Rapi) -->
+        <div class="card">
+            <h2>Faktor Klinis yang Paling Memengaruhi Keputusan Model</h2>
+            <p style="font-size: 0.84rem; color: #64748b; margin-bottom: 16px;">
+                Urutan persentase kontribusi setiap parameter saat model Random Forest menentukan risiko diabetes:
+            </p>
+            <div class="fi-grid">
+                {% for item in feature_importances %}
+                <div class="fi-item">
+                    <div class="fi-header">
+                        <span>{{ forloop.counter }}. {{ item.nama }}</span>
+                        <span>{{ item.persen }}%</span>
+                    </div>
+                    <div class="fi-bar-bg">
+                        <div class="fi-bar-fill" data-width="{{ item.persen }}"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Bagian Bawah: Tabel Riwayat Pemeriksaan SQLite -->
+        <div class="card">
+            <div class="history-header">
+                <h2>Riwayat Pemeriksaan Pasien (Database SQLite)</h2>
+                {% if riwayat_list %}
+                <form method="POST" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" name="hapus_riwayat" class="btn-clear">Hapus Semua Riwayat</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <div class="table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Waktu Pemeriksaan</th>
+                            <th>Glukosa</th>
+                            <th>Tekanan Darah</th>
+                            <th>BMI</th>
+                            <th>Usia</th>
+                            <th>Hasil Prediksi</th>
+                            <th>Keyakinan Model</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in riwayat_list %}
+                        <tr>
+                            <td>{{ item.waktu|date:"d M Y, H:i" }} WIB</td>
+                            <td>{{ item.glucose }} mg/dL</td>
+                            <td>{{ item.blood_pressure }} mm Hg</td>
+                            <td>{{ item.bmi }}</td>
+                            <td>{{ item.age|floatformat:0 }} thn</td>
+                            <td>
+                                {% if "POSITIF" in item.hasil %}
+                                <span class="badge badge-positif">{{ item.hasil }}</span>
+                                {% else %}
+                                <span class="badge badge-negatif">{{ item.hasil }}</span>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ item.probabilitas }}%</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: #64748b; padding: 20px;">
+                                Belum ada riwayat pemeriksaan tersimpan. Silakan lakukan prediksi di atas.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.fi-bar-fill').forEach(function(bar) {
+            bar.style.width = bar.getAttribute('data-width') + '%';
+        });
+
+        function isiContohNegatif() {
+            document.getElementById('Pregnancies').value = 1;
+            document.getElementById('Glucose').value = 89;
+            document.getElementById('BloodPressure').value = 66;
+            document.getElementById('SkinThickness').value = 23;
+            document.getElementById('Insulin').value = 94;
+            document.getElementById('BMI').value = 28.1;
+            document.getElementById('DiabetesPedigreeFunction').value = 0.167;
+            document.getElementById('Age').value = 21;
+        }
+
+        function isiContohPositif() {
+            document.getElementById('Pregnancies').value = 6;
+            document.getElementById('Glucose').value = 168;
+            document.getElementById('BloodPressure').value = 74;
+            document.getElementById('SkinThickness').value = 35;
+            document.getElementById('Insulin').value = 190;
+            document.getElementById('BMI').value = 36.5;
+            document.getElementById('DiabetesPedigreeFunction').value = 0.627;
+            document.getElementById('Age').value = 50;
+        }
+    </script>
+</body>
+</html>
